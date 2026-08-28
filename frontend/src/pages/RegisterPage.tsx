@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, X, Check } from "lucide-react";
-// import { supabase } from "../lib/supabaseClient";
+import { supabase } from "../lib/supabaseClient";
 
 export default function RegisterPage() {
     const [user, setUser] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [confirmed, setConfirmed] = useState<string>("");
     const [showPassword, setShowPassword] = useState<boolean>(false);
-    const [error, setError] = useState<string>("");
+    const [errorState, setErrorState] = useState<string>("");
     const navigate = useNavigate();
     const validLength: boolean = password.length >= 8;
     const containsLower: boolean = /[a-z]/.test(password);
@@ -26,15 +26,29 @@ export default function RegisterPage() {
         e.preventDefault();
 
         if (!valid) {
-            setError("Invalid password.");
+            setErrorState("Invalid password.");
             return;
         } else if (!e.currentTarget.checkValidity()) {
-            setError("Invalid email.");
+            setErrorState("Invalid email.");
             return;
         } else if (password != confirmed) {
-            setError("Passwords do not match.");
+            setErrorState("Passwords do not match.");
             return;
         }
+
+        const { error } = await supabase.auth.signUp({
+            email: user,
+            password: password,
+            options: {
+                emailRedirectTo: "/dashboard",
+            },
+        });
+
+        if (error) {
+            setErrorState(error.message);
+            return;
+        }
+        navigate("/verify", { state: { email: user } });
     }
 
     return (
@@ -148,9 +162,9 @@ export default function RegisterPage() {
                             At least one special character
                         </li>
                     </ul>
-                    {error.length > 0 ? (
+                    {errorState.length > 0 ? (
                         <p className="text-red-500 text-sm text-center mb-2">
-                            {error}
+                            {errorState}
                         </p>
                     ) : (
                         <></>
