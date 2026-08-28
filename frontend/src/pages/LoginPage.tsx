@@ -24,6 +24,7 @@ export default function LoginPage() {
                         autoCapitalize="off"
                         autoComplete="off"
                         spellCheck="false"
+                        type="email"
                     ></input>
                     <label className="font-bold">Password</label>
                     <div className="relative">

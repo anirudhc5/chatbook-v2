@@ -1,20 +1,41 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, X, Check } from "lucide-react";
+// import { supabase } from "../lib/supabaseClient";
 
 export default function RegisterPage() {
     const [user, setUser] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [confirmed, setConfirmed] = useState<string>("");
     const [showPassword, setShowPassword] = useState<boolean>(false);
+    const [error, setError] = useState<string>("");
     const navigate = useNavigate();
     const validLength: boolean = password.length >= 8;
     const containsLower: boolean = /[a-z]/.test(password);
     const containsUpper: boolean = /[A-Z]/.test(password);
     const containsDigit: boolean = /[0-9]/.test(password);
     const containsSpecial: boolean = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    const valid =
+        validLength &&
+        containsUpper &&
+        containsLower &&
+        containsDigit &&
+        containsSpecial;
 
-    async function handleRegistration() {}
+    async function handleRegistration(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+
+        if (!valid) {
+            setError("Invalid password.");
+            return;
+        } else if (!e.currentTarget.checkValidity()) {
+            setError("Invalid email.");
+            return;
+        } else if (password != confirmed) {
+            setError("Passwords do not match.");
+            return;
+        }
+    }
 
     return (
         <div className="page">
@@ -23,7 +44,8 @@ export default function RegisterPage() {
                 <form
                     method="post"
                     className="text-left flex flex-col text-lg"
-                    onSubmit={handleRegistration}
+                    onSubmit={(e) => handleRegistration(e)}
+                    noValidate
                 >
                     <label className="font-bold">Email</label>
                     <input
@@ -34,6 +56,7 @@ export default function RegisterPage() {
                         autoCapitalize="off"
                         autoComplete="off"
                         spellCheck="false"
+                        type="email"
                     ></input>
                     <label className="font-bold">Password</label>
                     <div className="relative">
@@ -72,61 +95,66 @@ export default function RegisterPage() {
                         onChange={(e) => setConfirmed(e.target.value)}
                         required
                     ></input>
-                    <p className="text-sm py-[10px]">
-                        Password must contain:
-                        <ul className=" pt-[5px]">
-                            <li
-                                className={`flex relative text-md ${validLength ? "text-green-500" : "text-red-500"} `}
-                            >
-                                {validLength ? (
-                                    <Check size="20" className="pr-[5px]" />
-                                ) : (
-                                    <X size="20" className="pr-[5px]" />
-                                )}
-                                Minimum of 8 characters
-                            </li>
-                            <li
-                                className={`flex relative text-md ${containsLower ? "text-green-500" : "text-red-500"} `}
-                            >
-                                {containsLower ? (
-                                    <Check size="20" className="pr-[5px]" />
-                                ) : (
-                                    <X size="20" className="pr-[5px]" />
-                                )}
-                                At least one lowercase letter (a-z)
-                            </li>
-                            <li
-                                className={`flex relative text-md ${containsUpper ? "text-green-500" : "text-red-500"} `}
-                            >
-                                {containsUpper ? (
-                                    <Check size="20" className="pr-[5px]" />
-                                ) : (
-                                    <X size="20" className="pr-[5px]" />
-                                )}
-                                At least one uppercase letter (A-Z)
-                            </li>
-                            <li
-                                className={`flex relative text-md ${containsDigit ? "text-green-500" : "text-red-500"} `}
-                            >
-                                {containsDigit ? (
-                                    <Check size="20" className="pr-[5px]" />
-                                ) : (
-                                    <X size="20" className="pr-[5px]" />
-                                )}
-                                At least one digit (0-9)
-                            </li>
-                            <li
-                                className={`flex relative text-md ${containsSpecial ? "text-green-500" : "text-red-500"} `}
-                            >
-                                {containsSpecial ? (
-                                    <Check size="20" className="pr-[5px]" />
-                                ) : (
-                                    <X size="20" className="pr-[5px]" />
-                                )}
-                                At least one special character
-                            </li>
-                        </ul>
-                    </p>
+                    <p className="text-sm pt-[10px]">Password must contain:</p>
+                    <ul className="pt-[5px] pb-[10px] text-sm">
+                        <li
+                            className={`flex relative text-md ${validLength ? "text-green-500" : "text-red-500"} `}
+                        >
+                            {validLength ? (
+                                <Check size="20" className="pr-[5px]" />
+                            ) : (
+                                <X size="20" className="pr-[5px]" />
+                            )}
+                            Minimum of 8 characters
+                        </li>
+                        <li
+                            className={`flex relative text-md ${containsLower ? "text-green-500" : "text-red-500"} `}
+                        >
+                            {containsLower ? (
+                                <Check size="20" className="pr-[5px]" />
+                            ) : (
+                                <X size="20" className="pr-[5px]" />
+                            )}
+                            At least one lowercase letter (a-z)
+                        </li>
+                        <li
+                            className={`flex relative text-md ${containsUpper ? "text-green-500" : "text-red-500"} `}
+                        >
+                            {containsUpper ? (
+                                <Check size="20" className="pr-[5px]" />
+                            ) : (
+                                <X size="20" className="pr-[5px]" />
+                            )}
+                            At least one uppercase letter (A-Z)
+                        </li>
+                        <li
+                            className={`flex relative text-md ${containsDigit ? "text-green-500" : "text-red-500"} `}
+                        >
+                            {containsDigit ? (
+                                <Check size="20" className="pr-[5px]" />
+                            ) : (
+                                <X size="20" className="pr-[5px]" />
+                            )}
+                            At least one digit (0-9)
+                        </li>
+                        <li
+                            className={`flex relative text-md ${containsSpecial ? "text-green-500" : "text-red-500"} `}
+                        >
+                            {containsSpecial ? (
+                                <Check size="20" className="pr-[5px]" />
+                            ) : (
+                                <X size="20" className="pr-[5px]" />
+                            )}
+                            At least one special character
+                        </li>
+                    </ul>
+                    {error.length > 0 ? (
+                        <p className="text-red-500 text-sm text-center mb-2">
+                            {error}
+                        </p>
+                    ) : (
+                        <></>
+                    )}
                     <button
                         type="submit"
                         className="mt-[5px] py-[7px] bg-blue-500 border-[1px] border-blue-300 text-white rounded-sm 
